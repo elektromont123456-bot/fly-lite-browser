@@ -13,21 +13,29 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up JDK 8
+      # Современный Android SDK manager требует современную Java.
+      - name: Set up Java 17 for Android SDK
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '8'
+          distribution: temurin
+          java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
 
       - name: Install Android 28 SDK & Build Tools
-        run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-28" "build-tools;28.0.3"
+        run: sdkmanager "platforms;android-28" "build-tools;28.0.3"
 
-      - name: Setup Gradle 5.6.4
+      # Старый Android Gradle Plugin 3.5.4 / Gradle 5.6.4 собираем на Java 8.
+      - name: Set up Java 8 for Gradle build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '5.6.4'
@@ -35,8 +43,14 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
+      - name: Verify APK
+        run: |
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FlyLiteBrowser-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
