@@ -2,13 +2,11 @@ package com.fly.litebrowser;
 
 import android.app.Activity;
 import android.content.Context;
-import android.net.http.SslError;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
-import android.webkit.SslErrorHandler;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -123,12 +121,6 @@ public class MainActivity extends Activity {
                 urlInput.setText(url);
             }
 
-            @Override
-            public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
-                // В Android 4.0.4 устарели корневые сертификаты, поэтому без этого
-                // многие HTTPS-сайты вообще не откроются
-                handler.proceed();
-            }
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
